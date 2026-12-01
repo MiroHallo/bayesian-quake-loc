@@ -1,4 +1,4 @@
-# Parallel Bayesian earthquake hypocenter location from wave arrival times
+# Parallel Bayesian framework for 3D earthquake hypocenter location in 1D layered media
 
 Robust 3D Bayesian hypocenter localization from body P- and S-wave arrival times in a layered 1D medium including full Uncertainty Quantification.
 
