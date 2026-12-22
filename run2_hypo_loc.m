@@ -1,9 +1,9 @@
 % RUN2_HYPO_LOC Search in 3D space for the earthquake hypocenter.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% 
-% Performs an exhaustive search in 3D space for the earthquake hypocenter, 
-% supporting both homogeneous and layered 1D velocity models. The location 
-% uncertainty is evaluated within a rigorous Bayesian framework, utilizing 
+%
+% Performs an exhaustive search in 3D space for the earthquake hypocenter,
+% supporting both homogeneous and layered 1D velocity models. The location
+% uncertainty is evaluated within a rigorous Bayesian framework, utilizing
 % arrival time uncertainties previously computed by the run1_pert_model.m
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -15,17 +15,17 @@
 % Revision 2018/12: Enhanced version
 % Revision 2019/03: Extended documentation
 % Revision 2026/04: New Matlab version
-% Tested in Matlab R2025b
+% Tested with Matlab R2023b, R2025b (targeted on R2020b+)
 % Method:
 % Tarantola, A. (2005, Chapter 7.1): Inverse Problem Theory and Methods for
-%     Model Parameter Estimation, Society for Industrial and Applied 
+%     Model Parameter Estimation, Society for Industrial and Applied
 %     Mathematics, Philadelphia, USA.
 % Hallo,M., Oprsal,I., Asano,K., Gallovic,F. (2019): Seismotectonics of the
 %     2018 Northern Osaka M6.1 earthquake and its aftershocks: joint
 %     movements on strike-slip and reverse faults in inland Japan, Earth,
 %     Planets and Space, 71:34. https://doi.org/10.1186/s40623-019-1016-8
 %
-% Copyright (C) 2017-2019 Miroslav Hallo
+% Copyright (C) 2017-2019,2026 Miroslav Hallo
 %
 % This program is published under the GNU General Public License (GNU GPL).
 %
@@ -38,9 +38,9 @@
 % ANY WARRANTY. We would like to kindly ask you to acknowledge the authors
 % and don't remove their names from the code.
 %
-% You should have received copy of the GNU General Public License along
+% You should have received a copy of the GNU General Public License along
 % with this program. If not, see <http://www.gnu.org/licenses/>.
-% 
+%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % INIT:
 close all;
@@ -86,6 +86,9 @@ DX = 5;
 % In the case of homogeneous model, set seismic wave velocities [km/s]
 vp = 6.4;     % P-wave velocity (homogeneous model)
 vs = vp/1.73; % S-wave velocity (homogeneous model)
+
+% Dots per inch for output figures
+DPI = 600;
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -416,7 +419,10 @@ disp(['Results successfully saved in: ', outfile,'.txt']);
 %% -------------------------------------------------------------------
 % Plot map with stations
 
-fih(1) = figure('color','w');
+width_cm = 18;
+height_cm = 12;
+fih(1) = figure('Units', 'centimeters', 'Position', [2, 2, width_cm, height_cm], 'Color', [1 1 1]);
+
 hold on
 for i = 1 : N
     if (st_p_used(i)==0) && (st_s_used(i)==0)
@@ -463,7 +469,9 @@ box on;
 %% -------------------------------------------------------------------
 % Plot horizontal slice
 
-fih(2) = figure('color','w');
+width_cm = 18;
+height_cm = 12;
+fih(2) = figure('Units', 'centimeters', 'Position', [2, 2, width_cm, height_cm], 'Color', [1 1 1]);
 
 xy2D = squeeze(PDF(:,:,loc_index(3)));
 xz2D = squeeze(PDF(:,loc_index(2),:));
@@ -526,6 +534,11 @@ clim([0, max_p])
 cbh = colorbar('Location', 'southoutside');
 cbh.Label.String = 'Probability Mass';
 cbh.Label.FontSize = 10;
+cbh.Ruler.SecondaryLabel.Units = 'normalized';
+pos = cbh.Ruler.SecondaryLabel.Position;
+pos(1) = pos(1) + 0.2;
+pos(2) = pos(2) + 1.0;
+cbh.Ruler.SecondaryLabel.Position = pos;
 
 ax = gca;
 axPos = ax.Position;
@@ -535,7 +548,9 @@ cbh.Position = [axPos(1), axPos(2)-0.1, axPos(3)*0.6, 0.03];
 %% -------------------------------------------------------------------
 % Plot marginal PDF
 
-fih(3) = figure('color','w');
+width_cm = 18;
+height_cm = 12;
+fih(3) = figure('Units', 'centimeters', 'Position', [2, 2, width_cm, height_cm], 'Color', [1 1 1]);
 
 % Normalization of PDF to true density (dx*dy*dz)
 density_PDF = PDF / ((gridX(2)-gridX(1))*(gridY(2)-gridY(1))*(gridZ(2)-gridZ(1)));
@@ -613,6 +628,11 @@ clim([0, max_p])
 cbh = colorbar('Location', 'southoutside');
 cbh.Label.String = 'Marginal Probability Density';
 cbh.Label.FontSize = 10;
+cbh.Ruler.SecondaryLabel.Units = 'normalized';
+pos = cbh.Ruler.SecondaryLabel.Position;
+pos(1) = pos(1) + 0.2;
+pos(2) = pos(2) + 1.0;
+cbh.Ruler.SecondaryLabel.Position = pos;
 
 ax = gca;
 axPos = ax.Position;
@@ -622,7 +642,9 @@ cbh.Position = [axPos(1), axPos(2)-0.1, axPos(3)*0.6, 0.03];
 %% -------------------------------------------------------------------
 % Plot misfits
 
-fih(4) = figure('color','w');
+width_cm = 18;
+height_cm = 12;
+fih(4) = figure('Units', 'centimeters', 'Position', [2, 2, width_cm, height_cm], 'Color', [1 1 1]);
 
 [t_val, t_i] = sort(tp_synth);
 maxX = ceil(max([tp_synth, ts_synth])) + 1;
@@ -660,18 +682,17 @@ box on;
 %% -------------------------------------------------------------------
 % Save figures
 outfile_tmp = [outfile,'_map'];
-exportgraphics(fih(1), fullfile(resDir, [outfile_tmp,'.png']), 'Resolution', 300);
+exportgraphics(fih(1), fullfile(resDir, [outfile_tmp,'.png']), 'Resolution', DPI, 'BackgroundColor', 'white');
 fprintf('Figure successfully saved as: %s.png\n', outfile_tmp);
 
 outfile_tmp = [outfile,'_pdf_cross_section'];
-exportgraphics(fih(2), fullfile(resDir, [outfile_tmp,'.png']), 'Resolution', 300);
+exportgraphics(fih(2), fullfile(resDir, [outfile_tmp,'.png']), 'Resolution', DPI, 'BackgroundColor', 'white');
 fprintf('Figure successfully saved as: %s.png\n', outfile_tmp);
 
 outfile_tmp = [outfile,'_pdf_marginal'];
-exportgraphics(fih(3), fullfile(resDir, [outfile_tmp,'.png']), 'Resolution', 300);
+exportgraphics(fih(3), fullfile(resDir, [outfile_tmp,'.png']), 'Resolution', DPI, 'BackgroundColor', 'white');
 fprintf('Figure successfully saved as: %s.png\n', outfile_tmp);
 
 outfile_tmp = [outfile,'_misfit'];
-exportgraphics(fih(4), fullfile(resDir, [outfile_tmp,'.png']), 'Resolution', 300);
+exportgraphics(fih(4), fullfile(resDir, [outfile_tmp,'.png']), 'Resolution', DPI, 'BackgroundColor', 'white');
 fprintf('Figure successfully saved as: %s.png\n', outfile_tmp);
-

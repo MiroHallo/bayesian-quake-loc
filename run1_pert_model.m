@@ -1,7 +1,7 @@
 % RUN1_PERT_MODEL Perturb velocity model by Monte Carlo simulations.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% 
-% Perturb velocity model by Monte Carlo simulations to get dependence 
+%
+% Perturb velocity model by Monte Carlo simulations to get dependence
 % of uncertainty (1 sigma) on distance for P and S wave arrival times.
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -12,14 +12,14 @@
 % Revision 2018/07: First version
 % Revision 2019/03: Enhanced version
 % Revision 2026/04: New Matlab version
-% Tested in Matlab R2025b
+% Tested with Matlab R2023b, R2025b (targeted on R2020b+)
 % Method:
-% Hallo,M., Oprsal,I., Asano,K., Gallovic,F. (2019): Seismotectonics of the 
+% Hallo,M., Oprsal,I., Asano,K., Gallovic,F. (2019): Seismotectonics of the
 %      2018 Northern Osaka M6.1 earthquake and its aftershocks: joint
 %      movements on strike-slip and reverse faults in inland Japan, Earth,
 %      Planets and Space, 71:34. https://doi.org/10.1186/s40623-019-1016-8
 %
-% Copyright (C) 2018,2019 Miroslav Hallo
+% Copyright (C) 2018,2019,2026 Miroslav Hallo
 %
 % This program is published under the GNU General Public License (GNU GPL).
 %
@@ -32,9 +32,9 @@
 % ANY WARRANTY. We would like to kindly ask you to acknowledge the authors
 % and don't remove their names from the code.
 %
-% You should have received copy of the GNU General Public License along
+% You should have received a copy of the GNU General Public License along
 % with this program. If not, see <http://www.gnu.org/licenses/>.
-% 
+%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % INIT:
 close all;
@@ -50,16 +50,18 @@ addpath(fullfile(projRoot, 'lib'));
 crustName = 'example_crustal.dat';
 
 Nmod = 1000; % Number of perturbed models
-PrMod = 10; % P/S wave velocity perturbation in [%] (1 sigma)
-PrDep = 10; % 1D layer depth perturbation in [%] (1 sigma)
+PrMod = 10;  % P/S wave velocity perturbation in [%] (1 sigma)
+PrDep = 10;  % 1D layer depth perturbation in [%] (1 sigma)
 
-Pmod = 300; % Number of models to plot
+Pmod = 300;        % Number of models to plot
 histXlim = [1 20]; % Limiths in seconds for hodochrones-histogram plot
 
-DepthS = 10000; % Depth of source [m]
-DepthR = 0; % Depth of receivers [m]
+DepthS = 10000;       % Depth of source [m]
+DepthR = 0;           % Depth of receivers [m]
 DistX = 0:2000:30000; % Source-receiver distances to compute rays [m]
-DX = 10; % Tolerance of ray for source-receiver distances [m]
+DX = 10;              % Tolerance of ray for source-receiver distances [m]
+
+DPI = 600;  % Dots per inch for output figures
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -131,7 +133,10 @@ end
 
 %% -------------------------------------------------------------------
 % Plot ensemble of perturbed models
-fig = figure('Color','w');
+width_cm = 18;
+height_cm = 12;
+fig = figure('Units', 'centimeters', 'Position', [2, 2, width_cm, height_cm], 'Color', [1 1 1]);
+
 cc = colormap(['copper(',num2str(Pmod),')']);
 randcolor = max(1,(1:Pmod)' - randi(floor(Pmod/3),Pmod,1));
 cc = cc(randcolor,:);
@@ -222,7 +227,7 @@ ylabel('Depth (km)')
 
 % Save figure
 outfile_tmp = [outfile,'_ensemble'];
-exportgraphics(fig, fullfile(resDir, [outfile_tmp,'.png']), 'Resolution', 300);
+exportgraphics(fig, fullfile(resDir, [outfile_tmp,'.png']), 'Resolution', DPI, 'BackgroundColor', 'white');
 fprintf('Figure successfully saved as: %s.png\n', outfile_tmp);
 
 
@@ -241,7 +246,10 @@ end
 
 %% -------------------------------------------------------------------
 % Plot hodochrones-histograms
-fig = figure('Color','w');
+width_cm = 18;
+height_cm = 12;
+fig = figure('Units', 'centimeters', 'Position', [2, 2, width_cm, height_cm], 'Color', [1 1 1]);
+
 for st = 1:nDist
     % P-waves
     subaxis(nDist,2,(st-1)*2+1,'Spacing',0.005,'Padding',0.0);
@@ -277,7 +285,7 @@ end
 
 % Save figure
 outfile_tmp = [outfile,'_hodochrones'];
-exportgraphics(fig, fullfile(resDir, [outfile_tmp,'.png']), 'Resolution', 300);
+exportgraphics(fig, fullfile(resDir, [outfile_tmp,'.png']), 'Resolution', DPI, 'BackgroundColor', 'white');
 fprintf('Figure successfully saved as: %s.png\n', outfile_tmp);
 
 
@@ -307,7 +315,10 @@ bs = polyfit(DistX(csi:end)/1000, sigma1s(csi:end), 3);
 synt1s = polyval(bs, DistX/1000);
 
 % Plot figure
-fig = figure('Color','w');
+width_cm = 18;
+height_cm = 12;
+fig = figure('Units', 'centimeters', 'Position', [2, 2, width_cm, height_cm], 'Color', [1 1 1]);
+
 subplot(1,2,1)
 plot(DistX/1000,sigma1p,'Color',[0.8 0.2 0.2]); hold on
 plot(DistX/1000,synt1p,'Color','k','LineStyle',':')
@@ -323,7 +334,7 @@ ylabel('S-wave arrival time uncertainty \sigma_S (s)')
 
 % Save figure
 outfile_tmp = [outfile,'_uncertainty'];
-exportgraphics(fig, fullfile(resDir, [outfile_tmp,'.png']), 'Resolution', 300);
+exportgraphics(fig, fullfile(resDir, [outfile_tmp,'.png']), 'Resolution', DPI, 'BackgroundColor', 'white');
 fprintf('Figure successfully saved as: %s.png\n', outfile_tmp);
 
 % Display results
@@ -350,4 +361,3 @@ fprintf(fid,'%s\r\n','# S-wave uncertainty (p1, p2, p3, p4):');
 fprintf(fid,'%9.6e  %9.6e  %9.6e  %9.6e\r\n',bs);
 fclose(fid);
 disp(['Results successfully saved in: ', outfile_tmp,'.txt']);
-
