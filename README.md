@@ -58,8 +58,8 @@ The suite uses theory by Tarantola (2005) in the implementation by Hallo et al. 
     *   Adaptive Execution: Runs in high-performance **Parallel Mode** if available, or falls back to **Serial Mode**
     *   Processing Pipeline: Streamlined workflow into two core scripts for automated data flow
     *   Numerical Engine: Enhanced PDF stability and added Posterior Mean (PM) estimator (alongside ML/MAP)
-    *   Modernization: Fully ported to MATLAB R2025b with industry-standard directory structure
-    *   UX/I-O: Robust ASCII parser, refined graphical reports, and real-time progress & ETA tracking even during heavy parallel workloads
+    *   Modernization: Fully ported to MATLAB R2020b+ with industry-standard directory structure
+    *   UX/I-O: Refined graphical outputs and real-time progress tracking
 
 *   **1.0 — Initial Release** | December 2018
     *   Core implementation used by paper published in Earth, Planets and Space (Hallo et al., 2019)
